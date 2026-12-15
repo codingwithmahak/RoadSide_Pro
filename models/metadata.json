@@ -1,0 +1,32 @@
+{
+  "trained_at": "2026-12-15T12:57:27.184144+00:00",
+  "n_total": 3600,
+  "n_train": 2880,
+  "n_test": 720,
+  "classes": [
+    "Slight",
+    "Serious",
+    "Fatal"
+  ],
+  "primary_model": "XGBoost",
+  "metrics_summary": {
+    "XGBoost": {
+      "accuracy": 0.7417,
+      "f1_macro": 0.6877,
+      "f1_weighted": 0.7363,
+      "roc_auc_ovr": 0.8748
+    },
+    "Random Forest": {
+      "accuracy": 0.7514,
+      "f1_macro": 0.7187,
+      "f1_weighted": 0.7495,
+      "roc_auc_ovr": 0.8719
+    },
+    "Logistic Regression": {
+      "accuracy": 0.7458,
+      "f1_macro": 0.7157,
+      "f1_weighted": 0.7479,
+      "roc_auc_ovr": 0.8853
+    }
+  }
+}
