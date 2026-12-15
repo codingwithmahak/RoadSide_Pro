@@ -1025,115 +1025,114 @@ def render_auth_gate() -> None:
 
     st.markdown(
         f"""
-        <style>
-        div[data-testid="stToolbar"] {{ display: none; }}
-        .rp-auth-shell {{
-            min-height: {'76vh' if api_online else '28vh'};
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-        }}
-        .rp-auth-card {{
-            width: 100%;
-            max-width: 420px;
-            background-color: #121826;
-            border: 1px solid #232D42;
-            border-radius: 10px;
-            padding: 32px 28px 26px 28px;
-        }}
-        .rp-auth-tagline {{
-            text-align: center;
-            font-size: 0.875rem;
-            color: #94A3B8;
-            margin: 0 0 22px 0;
-            line-height: 1.45;
-        }}
-        .rp-auth-divider {{
-            height: 1px;
-            background-color: #232D42;
-            margin: 0 0 18px 0;
-        }}
-        .rp-auth-features {{
-            list-style: none;
-            padding: 0;
-            margin: 0 0 24px 0;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }}
-        .rp-auth-features li {{
-            display: flex;
-            align-items: flex-start;
-            gap: 10px;
-            font-size: 0.835rem;
-            color: #CBD5E1;
-            line-height: 1.4;
-        }}
-        .rp-auth-actions {{
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }}
-        .rp-btn-primary {{
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            min-height: 42px;
-            background-color: #2563EB;
-            color: #FFFFFF !important;
-            border: 1px solid #3B82F6;
-            border-radius: 6px;
-            font-weight: 500;
-            font-size: 0.875rem;
-            text-decoration: none !important;
-            transition: background-color 0.15s ease;
-        }}
-        .rp-btn-primary:hover {{
-            background-color: #1D4ED8;
-        }}
-        .rp-btn-secondary {{
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 100%;
-            min-height: 42px;
-            background-color: #161E2E;
-            color: #F1F5F9 !important;
-            border: 1px solid #232D42;
-            border-radius: 6px;
-            font-weight: 500;
-            font-size: 0.875rem;
-            text-decoration: none !important;
-            transition: background-color 0.15s ease, border-color 0.15s ease;
-        }}
-        .rp-btn-secondary:hover {{
-            background-color: #1D273B;
-            border-color: #3B4C6B;
-        }}
-        .rp-auth-footer {{
-            text-align: center;
-            font-size: 0.75rem;
-            color: #64748B;
-            margin-top: 18px;
-        }}
-        </style>
-        <div class="rp-auth-shell">
-            <div class="rp-auth-card">
-                {logo_html}
-                <p class="rp-auth-tagline">Road Accident Severity Prediction &amp; Smart Traffic Analytics</p>
-                <div class="rp-auth-divider"></div>
-                <ul class="rp-auth-features">
-                    <li>{check_svg}<span>Real-time XGBoost severity &amp; 0–100 risk scoring</span></li>
-                    <li>{check_svg}<span>DBSCAN spatial hotspot detection &amp; GIS mapping</span></li>
-                    <li>{check_svg}<span>TreeSHAP explainability &amp; multi-model evaluation</span></li>
-                </ul>
-                {actions_html}
-                <div class="rp-auth-footer">Protected by Clerk authentication</div>
-            </div>
-        </div>
-        """,
+<style>
+div[data-testid="stToolbar"] {{ display: none; }}
+.rp-auth-shell {{
+    min-height: {'76vh' if api_online else '18vh'};
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 16px;
+}}
+.rp-auth-card {{
+    width: 100%;
+    max-width: 420px;
+    background-color: #121826;
+    border: 1px solid #232D42;
+    border-radius: 10px;
+    padding: 28px 26px 22px 26px;
+}}
+.rp-auth-tagline {{
+    text-align: center;
+    font-size: 0.875rem;
+    color: #94A3B8;
+    margin: 0 0 18px 0;
+    line-height: 1.45;
+}}
+.rp-auth-divider {{
+    height: 1px;
+    background-color: #232D42;
+    margin: 0 0 16px 0;
+}}
+.rp-auth-features {{
+    list-style: none;
+    padding: 0;
+    margin: 0 0 18px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}}
+.rp-auth-features li {{
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    font-size: 0.835rem;
+    color: #CBD5E1;
+    line-height: 1.4;
+}}
+.rp-auth-actions {{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 14px;
+}}
+.rp-btn-primary {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    background-color: #2563EB;
+    color: #FFFFFF !important;
+    border: 1px solid #3B82F6;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+}}
+.rp-btn-primary:hover {{ background-color: #1D4ED8; }}
+.rp-btn-secondary {{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 42px;
+    background-color: #161E2E;
+    color: #F1F5F9 !important;
+    border: 1px solid #232D42;
+    border-radius: 6px;
+    font-weight: 500;
+    font-size: 0.875rem;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+}}
+.rp-btn-secondary:hover {{
+    background-color: #1D273B;
+    border-color: #3B4C6B;
+}}
+.rp-auth-footer {{
+    text-align: center;
+    font-size: 0.75rem;
+    color: #64748B;
+    margin-top: 6px;
+}}
+</style>
+<div class="rp-auth-shell">
+<div class="rp-auth-card">
+{logo_html}
+<p class="rp-auth-tagline">Road Accident Severity Prediction &amp; Smart Traffic Analytics</p>
+<div class="rp-auth-divider"></div>
+<ul class="rp-auth-features">
+<li>{check_svg}<span>Real-time XGBoost severity &amp; 0–100 risk scoring</span></li>
+<li>{check_svg}<span>DBSCAN spatial hotspot detection &amp; GIS mapping</span></li>
+<li>{check_svg}<span>TreeSHAP explainability &amp; multi-model evaluation</span></li>
+</ul>
+{actions_html.strip()}
+<div class="rp-auth-footer">Protected by Clerk authentication</div>
+</div>
+</div>
+""",
         unsafe_allow_html=True,
     )
 
