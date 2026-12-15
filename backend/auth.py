@@ -46,11 +46,23 @@ def _load_env() -> None:
         load_dotenv(env_path, override=False)
 
 
-def get_clerk_publishable_key() -> str:
+def _get_secret_or_env(key: str) -> str:
     _load_env()
+    val = os.environ.get(key, "").strip()
+    if not val:
+        try:
+            import streamlit as st
+            if key in st.secrets:
+                val = str(st.secrets[key]).strip()
+        except Exception:
+            pass
+    return val
+
+
+def get_clerk_publishable_key() -> str:
     val = (
-        os.environ.get("CLERK_PUBLISHABLE_KEY", "").strip()
-        or os.environ.get("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY", "").strip()
+        _get_secret_or_env("CLERK_PUBLISHABLE_KEY")
+        or _get_secret_or_env("NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY")
     )
     if "replace_with" in val:
         return ""
@@ -58,8 +70,7 @@ def get_clerk_publishable_key() -> str:
 
 
 def get_clerk_secret_key() -> str:
-    _load_env()
-    val = os.environ.get("CLERK_SECRET_KEY", "").strip()
+    val = _get_secret_or_env("CLERK_SECRET_KEY")
     if "replace_with" in val:
         return ""
     return val

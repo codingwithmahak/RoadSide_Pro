@@ -17,6 +17,12 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
+from backend.auth import (
+    clerk_sign_in_with_password,
+    clerk_sign_up_user,
+    fetch_clerk_user_profile,
+    verify_clerk_token,
+)
 from backend.data_generator import CORRIDORS, DAYS_OF_WEEK, REQUIRED_FEATURE_COLUMNS, SEVERITY_CLASSES
 from backend.ml_engine import predict_single
 from frontend.api_client import (
@@ -1006,12 +1012,23 @@ def render_auth_gate() -> None:
         'style="flex-shrink:0; margin-top:2px;"><polyline points="20 6 9 17 4 12"/></svg>'
     )
 
+    api_online, _ = check_api_health(timeout=0.8)
+    if api_online:
+        actions_html = f"""
+            <div class="rp-auth-actions">
+                <a href="{API_BASE_URL}/auth/login?mode=sign-in" target="_self" class="rp-btn-primary">Sign in</a>
+                <a href="{API_BASE_URL}/auth/login?mode=sign-up" target="_self" class="rp-btn-secondary">Create account</a>
+            </div>
+        """
+    else:
+        actions_html = ""
+
     st.markdown(
         f"""
         <style>
         div[data-testid="stToolbar"] {{ display: none; }}
         .rp-auth-shell {{
-            min-height: 76vh;
+            min-height: {'76vh' if api_online else '28vh'};
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1112,16 +1129,40 @@ def render_auth_gate() -> None:
                     <li>{check_svg}<span>DBSCAN spatial hotspot detection &amp; GIS mapping</span></li>
                     <li>{check_svg}<span>TreeSHAP explainability &amp; multi-model evaluation</span></li>
                 </ul>
-                <div class="rp-auth-actions">
-                    <a href="{API_BASE_URL}/auth/login?mode=sign-in" target="_self" class="rp-btn-primary">Sign in</a>
-                    <a href="{API_BASE_URL}/auth/login?mode=sign-up" target="_self" class="rp-btn-secondary">Create account</a>
-                </div>
+                {actions_html}
                 <div class="rp-auth-footer">Protected by Clerk authentication</div>
             </div>
         </div>
         """,
         unsafe_allow_html=True,
     )
+
+    if not api_online:
+        _, form_col, _ = st.columns([1.0, 1.35, 1.0])
+        with form_col:
+            auth_mode = st.radio("Account action", ["Sign in", "Create account"], horizontal=True, label_visibility="collapsed")
+            with st.form("cloud_clerk_auth_form"):
+                full_name = st.text_input("Full name", placeholder="Alex Rivera") if auth_mode == "Create account" else ""
+                email = st.text_input("Email address", placeholder="you@example.com")
+                password = st.text_input("Password", type="password", placeholder="Minimum 8 characters")
+                submitted = st.form_submit_button(auth_mode, type="primary", width="stretch")
+
+            if submitted:
+                if not email or len(password) < 8:
+                    st.error("Enter a valid email address and a password of at least 8 characters.")
+                else:
+                    if auth_mode == "Create account":
+                        ok, msg, token = clerk_sign_up_user(full_name, email, password)
+                    else:
+                        ok, msg, token = clerk_sign_in_with_password(email, password)
+                    if ok and token:
+                        claims = verify_clerk_token(token)
+                        profile = fetch_clerk_user_profile(str(claims.get("sub", "")))
+                        st.session_state["clerk_token"] = token
+                        st.session_state["clerk_user"] = profile
+                        st.rerun()
+                    else:
+                        st.error(msg)
 
 
 # ---------------------------------------------------------------------------
@@ -1186,13 +1227,18 @@ def main() -> None:
                 """,
                 unsafe_allow_html=True,
             )
-            st.markdown(
-                f'<a href="{API_BASE_URL}/auth/logout" target="_self" '
-                f'style="display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;'
-                f'background:#161E2E;color:#F1F5F9;border:1px solid #232D42;border-radius:6px;'
-                f'font-weight:500;font-size:0.84rem;text-decoration:none;margin-bottom:12px;">Sign out</a>',
-                unsafe_allow_html=True,
-            )
+            if api_online:
+                st.markdown(
+                    f'<a href="{API_BASE_URL}/auth/logout" target="_self" '
+                    f'style="display:flex;align-items:center;justify-content:center;width:100%;min-height:38px;'
+                    f'background:#161E2E;color:#F1F5F9;border:1px solid #232D42;border-radius:6px;'
+                    f'font-weight:500;font-size:0.84rem;text-decoration:none;margin-bottom:12px;">Sign out</a>',
+                    unsafe_allow_html=True,
+                )
+            elif st.button("Sign out", width="stretch"):
+                st.session_state.pop("clerk_token", None)
+                st.session_state.pop("clerk_user", None)
+                st.rerun()
 
     if selected_screen == "Command Center":
         render_command_center(df, bundle, hotspots_df)
